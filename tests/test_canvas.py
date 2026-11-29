@@ -86,3 +86,33 @@ def test_a_payload_without_lock_fields_reports_nothing_rather_than_unlocked():
     cv = Canvas(_Ctx(), Settings())
     (row,) = cv.assignments(1, 99)
     assert row["lock_at"] is None and row["locked"] is None and row["lock_reason"] is None
+
+
+def test_observer_staff_fallback_is_quiet(caplog):
+    """A parent (observer) account is always refused /courses/:id/users, so falling back to the
+    course's teachers include is the normal path, not a problem: it must not print at INFO, where
+    a new household reads one line per course on every launch as an error."""
+    cv = Canvas(_Ctx(), Settings())
+
+    def refused(path, **params):
+        raise RuntimeError('403 {"errors":[{"message":"user not authorized to perform that action"}]}')
+
+    cv.get_all = refused
+    cv.get = lambda path, **params: {"teachers": [{"display_name": "Ms. Rivera"}]}
+    with caplog.at_level("INFO", logger="fridgesheet.canvas"):
+        staff = cv.people(59640)
+    assert staff == [{"name": "Ms. Rivera", "email": None, "roles": ["TeacherEnrollment"]}]
+    assert [r for r in caplog.records if r.levelno >= 20] == []
+
+
+def test_no_staff_list_at_all_still_warns(caplog):
+    cv = Canvas(_Ctx(), Settings())
+
+    def refused(path, **params):
+        raise RuntimeError("403 refused")
+
+    cv.get_all = refused
+    cv.get = refused
+    with caplog.at_level("INFO", logger="fridgesheet.canvas"):
+        assert cv.people(59640) == []
+    assert [r.levelname for r in caplog.records] == ["WARNING"]
