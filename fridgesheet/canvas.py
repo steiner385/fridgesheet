@@ -180,7 +180,9 @@ class Canvas:
                 out.append({"name": u.get("name"), "email": u.get("email"), "roles": roles})
             return out
         except RuntimeError as e:
-            log.info("course %s: /users unavailable (%s); using the course teachers include", cid, str(e)[-60:])
+            # The normal path for a parent's account, so DEBUG: at INFO a new household read one
+            # line per course on every launch as an error. A real miss warns below.
+            log.debug("course %s: /users unavailable (%s); using the course teachers include", cid, str(e)[-60:])
         try:
             c = self.get(f"/api/v1/courses/{cid}", **{"include[]": "teachers"})
             return [
