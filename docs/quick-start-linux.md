@@ -71,7 +71,9 @@ Open <http://127.0.0.1:8433/> in a browser on the same machine.
   The password sits in that file in plain text. The user guide's
   [server section](user-guide.md#23-a-server-with-no-desktop-linux) has a 1Password option
   instead. To open the web app from your laptop, run `ssh -L 8433:127.0.0.1:8433 yourserver`
-  there and open <http://127.0.0.1:8433/> on the laptop.
+  there and open <http://127.0.0.1:8433/> on the laptop. Before you open it to the network
+  for good, read [Using it from another computer](user-guide.md#23-a-server-with-no-desktop-linux)
+  in the user guide.
 
 ## 3. Set it up
 
