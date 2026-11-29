@@ -143,6 +143,26 @@ When the login comes from `.env` this way, the School login card on Settings say
 (*Username and password are supplied by the environment*) and **Save** does not ask for a
 password — changing the printer or the network settings needs nothing typed in those boxes.
 
+**Using it from another computer for good.** Before you open it to the network, know that
+the app has no login and no HTTPS. Anyone on a network the server can be reached from can
+read every page, including both kids' grades and Settings.
+
+- **The private way:** keep the server on `127.0.0.1` and use the SSH tunnel above whenever
+  you want the app. Nothing new is reachable on the network, and the traffic is encrypted.
+- **The open way:** `allow_lan = true` answers on *every* address the server has. If the
+  server has more than one network card or a VPN, limit who can reach it with the firewall
+  rather than with the bind address, for example
+  `sudo ufw allow from 192.168.1.0/24 to any port 8433 proto tcp` (and deny the port
+  otherwise).
+- **Don't pin it to one card's address** (`FRIDGESHEET_WEB_HOST=192.168.1.20` or
+  `fridgesheet web --host 192.168.1.20`). It works, but the app then stops answering at
+  `127.0.0.1`. That is where **Diagnostics** and `fridgesheet doctor` look for it, so they
+  report the web server as failing while it runs fine. Use `allow_lan` and the firewall
+  instead.
+- **HTTPS and a login aren't supported**, and a reverse proxy in front of the app isn't
+  either. The app refuses requests that arrive under a name or origin it doesn't serve, so
+  it turns a proxied request away. If you need either one, use the tunnel.
+
 ### 2.4 Another school district
 
 The defaults are Lakota Local Schools'. For another district:
